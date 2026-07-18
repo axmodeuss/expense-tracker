@@ -38,3 +38,32 @@ def list_expenses():
 	data = cursor.fetchall()
 	conn.close()
 	return data
+
+def delete_expense(id):
+	conn=get_connection()
+	cursor= conn.cursor()
+
+	cursor.execute("DELETE FROM expenses WHERE id = ?",(id,))
+	
+	conn.commit()
+	conn.close()
+
+def exists_expense(id):
+    conn = get_connection()
+    cursor = conn.cursor()
+
+    cursor.execute(
+        "SELECT id FROM expenses WHERE id = ?",
+        (id,)
+    )
+
+    result = cursor.fetchone()
+
+    conn.close()
+
+    return result is not None
+
+
+
+
+

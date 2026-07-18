@@ -1,6 +1,6 @@
 import argparse
 
-from database import initialize_database,add_expense,list_expenses
+from database import *
 
 def main():
     initialize_database()
@@ -25,6 +25,12 @@ def main():
         help="Expense amount"
     )
 
+    parser.add_argument(
+    "--id",
+    type=int,
+    help="Expense ID"
+    )
+
     args = parser.parse_args()
 
     if args.command == "add":
@@ -37,6 +43,14 @@ def main():
         print("ID | Date                | Description          | Amount")
         for row in data:
             print(f"{row[0]}  | {row[1]} | {row[2]}          | {row[3]}")
+
+    if args.command =="delete":
+        if exists_expense(args.id):
+            delete_expense(args.id)
+            print("Expense deleted successfully")
+        else:
+            print("Expense ID does not exist")
+
 
 if __name__ == "__main__":
     main()
