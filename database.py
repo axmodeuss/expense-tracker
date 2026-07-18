@@ -1,4 +1,5 @@
 import sqlite3
+import datetime
 
 DATABASE_PATH = "data/expenses.db"
 
@@ -18,3 +19,22 @@ def initialize_database():
 	conn.commit()
 	conn.close()
 
+def add_expense(description: str,amount:float):
+	conn = get_connection()
+	cursor = conn.cursor()
+
+	cursor.execute(
+		"INSERT INTO expenses (description, amount, date) VALUES (?, ?, ?)",
+		(description, amount, datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S"))
+	)
+	conn.commit()
+	conn.close()
+
+def list_expenses():
+	conn= get_connection()
+	cursor = conn.cursor()
+
+	cursor.execute("""SELECT id, date,description,amount FROM expenses""")
+	data = cursor.fetchall()
+	conn.close()
+	return data
