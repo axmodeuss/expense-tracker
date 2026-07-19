@@ -21,41 +21,62 @@ def initialize_database():
         )
     """)
 
+    
+    cursor.execute("PRAGMA table_info(expenses)")
+    columns = cursor.fetchall()
+
+    column_names = [column[1] for column in columns]
+
+    if "category" not in column_names:
+        cursor.execute(
+            "ALTER TABLE expenses ADD COLUMN category TEXT"
+        )
+
     conn.commit()
     conn.close()
 
-
-def add_expense(description: str, amount: float):
+def add_expense(description: str, amount: float, category: str = None):
     conn = get_connection()
     cursor = conn.cursor()
 
     cursor.execute(
         """
-        INSERT INTO expenses (description, amount, date)
-        VALUES (?, ?, datetime('now'))
+        INSERT INTO expenses (description, amount, date, category)
+        VALUES (?, ?, datetime('now'), ?)
         """,
-        (description, amount)
+        (description, amount, category)
     )
 
     conn.commit()
     conn.close()
 
 
-def list_expenses():
+def list_expenses(category=None):
     conn = get_connection()
     cursor = conn.cursor()
 
-    cursor.execute("""
-        SELECT id, date, description, amount
-        FROM expenses
-    """)
+    if category:
+        cursor.execute(
+            """
+            SELECT id, date, description, category, amount
+            FROM expenses
+            WHERE category = ?
+            """,
+            (category,)
+        )
+    else:
+        cursor.execute(
+            """
+            SELECT id, date, description, category, amount
+            FROM expenses
+            """
+        )
 
     data = cursor.fetchall()
 
     conn.close()
 
     return data
-
 
 def delete_expense(expense_id):
     conn = get_connection()
@@ -93,7 +114,7 @@ def exists_expense(expense_id):
     return result is not None
 
 
-def update_expense(expense_id, description=None, amount=None):
+def update_expense(expense_id, description=None, amount=None, category=None):
     conn = get_connection()
     cursor = conn.cursor()
 
