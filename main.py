@@ -51,6 +51,12 @@ def main():
         else:
             print("Expense ID does not exist")
 
+    if args.command == "update":
+        if args.id and exists_expense(args.id):
+            update_expense(args.id, args.description, args.amount)
+            print("Expense updated successfully")
+        else:
+            print("Expense ID does not exist")
 
 if __name__ == "__main__":
     main()

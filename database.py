@@ -63,6 +63,28 @@ def exists_expense(id):
 
     return result is not None
 
+def update_expense(id, description=None, amount=None):
+	conn = get_connection()
+	cursor = conn.cursor()
+
+	if description is not None and amount is not None:
+		cursor.execute(
+			"UPDATE expenses SET description = ?, amount = ? WHERE id = ?",
+			(description, amount, id)
+		)
+	elif description is not None:
+		cursor.execute(
+			"UPDATE expenses SET description = ? WHERE id = ?",
+			(description, id)
+		)
+	elif amount is not None:
+		cursor.execute(
+			"UPDATE expenses SET amount = ? WHERE id = ?",
+			(amount, id)
+		)
+
+	conn.commit()
+	conn.close()
 
 
 
