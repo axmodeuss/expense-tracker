@@ -1,62 +1,181 @@
 import argparse
 
-from database import *
+from database import (
+    initialize_database,
+    add_expense,
+    list_expenses,
+    delete_expense,
+    update_expense,
+    exists_expense,
+    summary_expense,
+    summary_by_month
+)
+
 
 def main():
+
     initialize_database()
 
     parser = argparse.ArgumentParser(
         description="Expense Tracker CLI"
     )
 
-    parser.add_argument(
-        "command",
-        help="Command to execute"
+    subparsers = parser.add_subparsers(
+        dest="command",
+        required=True
     )
 
-    parser.add_argument(
+
+    add_parser = subparsers.add_parser(
+        "add",
+        help="Add a new expense"
+    )
+
+    add_parser.add_argument(
         "--description",
-        help="Expense description"
+        required=True
     )
 
-    parser.add_argument(
+    add_parser.add_argument(
         "--amount",
-        type=float,
-        help="Expense amount"
+        required=True,
+        type=float
     )
 
-    parser.add_argument(
-    "--id",
-    type=int,
-    help="Expense ID"
+
+    subparsers.add_parser(
+        "list",
+        help="List expenses"
     )
+
+
+    delete_parser = subparsers.add_parser(
+        "delete",
+        help="Delete expense"
+    )
+
+    delete_parser.add_argument(
+        "--id",
+        required=True,
+        type=int
+    )
+
+
+    update_parser = subparsers.add_parser(
+        "update",
+        help="Update expense"
+    )
+
+    update_parser.add_argument(
+        "--id",
+        required=True,
+        type=int
+    )
+
+    update_parser.add_argument(
+        "--description"
+    )
+
+    update_parser.add_argument(
+        "--amount",
+        type=float
+    )
+
+
+    summary_parser = subparsers.add_parser(
+        "summary",
+        help="Show expenses summary"
+    )
+
+    summary_parser.add_argument(
+        "--month",
+        type=int
+    )
+
 
     args = parser.parse_args()
 
+
     if args.command == "add":
-        if args.description and args.amount:
-            add_expense(args.description,args.amount)
-            print("Expense added successfully")
 
-    if args.command == "list":
+        add_expense(
+            args.description,
+            args.amount
+        )
+
+        print("Expense added successfully")
+
+
+    elif args.command == "list":
+
         data = list_expenses()
-        print("ID | Date                | Description          | Amount")
+
+        print(
+            "ID | Date | Description | Amount"
+        )
+
         for row in data:
-            print(f"{row[0]}  | {row[1]} | {row[2]}          | {row[3]}")
+            print(
+                f"{row[0]} | {row[1]} | {row[2]} | {row[3]}"
+            )
 
-    if args.command =="delete":
+
+    elif args.command == "delete":
+
         if exists_expense(args.id):
-            delete_expense(args.id)
-            print("Expense deleted successfully")
-        else:
-            print("Expense ID does not exist")
 
-    if args.command == "update":
-        if args.id and exists_expense(args.id):
-            update_expense(args.id, args.description, args.amount)
-            print("Expense updated successfully")
+            delete_expense(args.id)
+
+            print(
+                "Expense deleted successfully"
+            )
+
         else:
-            print("Expense ID does not exist")
+            print(
+                "Expense ID does not exist"
+            )
+
+
+    elif args.command == "update":
+
+        if exists_expense(args.id):
+
+            update_expense(
+                args.id,
+                args.description,
+                args.amount
+            )
+
+            print(
+                "Expense updated successfully"
+            )
+
+        else:
+            print(
+                "Expense ID does not exist"
+            )
+
+
+    elif args.command == "summary":
+
+        if args.month:
+
+            total = summary_by_month(
+                args.month
+            )
+
+            print(
+                f"Total expenses for month {args.month}: ${total}"
+            )
+
+        else:
+
+            total = summary_expense()
+
+            print(
+                f"Total expenses: ${total}"
+            )
+
 
 if __name__ == "__main__":
     main()

@@ -5,6 +5,8 @@ build/
 dist/
 wheels/
 *.egg-info
+
+#Data_base
 data/*.db
 
 # Virtual environments
